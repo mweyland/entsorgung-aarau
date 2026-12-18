@@ -45,9 +45,16 @@ def calendar(request: flask.Request) -> flask.Response:
         # Create event for services we subscribe to if they are not specific to a region (i.e. None)
         # or if they are for regions that we subscribe to.
         if event['service'] in services and (event['region'] is None or event['region'] in regions):
-            summary = event['service']
+            # Details in parentheses: the region (only if several regions are subscribed)
+            # and an optional note, e.g. 'Grüngut (Süd, Herbstlaub gratis)'.
+            details = []
             if event['region'] in regions and len(regions) > 1:
-                    summary += f" ({event['region']})"
+                details.append(event['region'])
+            if event.get('note'):
+                details.append(event['note'])
+            summary = event['service']
+            if details:
+                summary += f" ({', '.join(details)})"
 
             e = Event(summary = summary, uid=uuid4())
             e['dtstart;value=date'] = event['date']
